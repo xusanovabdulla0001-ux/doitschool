@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOITSCHOOL — AI O'quv Platformasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F9FC;
+  --grid:rgba(59,91,219,.08);
+  --ink:#1B2A4A;
+  --ink-soft:#5A6B8C;
+  --math:#3B5BDB;
+  --eng:#D6336C;
+  --robo:#0CA678;
+  --hl:#FFD43B;
+  --card:#FFFFFF;
+  --line:#E3E8F2;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Rubik',sans-serif;color:var(--ink);
+  background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.wrap{width:100%;max-width:860px;padding:28px 20px 60px;flex:1;display:flex;flex-direction:column}
+
+/* ---------- umumiy ---------- */
+h1,h2,h3,.brand{font-family:'Fredoka',sans-serif}
+.hl{position:relative;white-space:nowrap}
+.hl::after{
+  content:"";position:absolute;left:-4px;right:-4px;bottom:2px;height:.55em;
+  background:var(--hl);z-index:-1;border-radius:4px;transform:rotate(-1.2deg);
+}
+.btn{
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;
+  border:none;border-radius:14px;padding:14px 26px;cursor:pointer;
+  background:var(--ink);color:#fff;transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(27,42,74,.22)}
+.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.view{display:none;animation:pop .35s ease}
+.view.active{display:flex;flex-direction:column;flex:1}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.brand{font-size:22px;font-weight:700;letter-spacing:.5px}
+.brand span{color:var(--math)}
+.info-btn{
+  font-family:'Rubik',sans-serif;font-size:14px;font-weight:500;
+  background:var(--card);border:2px solid var(--line);border-radius:999px;
+  padding:8px 16px;cursor:pointer;color:var(--ink-soft);
+}
+.info-btn:hover{border-color:var(--ink)}
+
+/* ---------- onboarding ---------- */
+.onboard{align-items:center;justify-content:center;text-align:center;gap:8px}
+.onboard h1{font-size:clamp(30px,6vw,46px);line-height:1.15;margin-bottom:10px}
+.onboard p{color:var(--ink-soft);font-size:17px;max-width:440px;margin-bottom:26px}
+.form-card{
+  background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  padding:26px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 10px 30px rgba(27,42,74,.06);
+}
+.form-card label{font-weight:500;font-size:14px;text-align:left;color:var(--ink-soft)}
+.form-card input{
+  font-family:'Rubik',sans-serif;font-size:17px;padding:12px 14px;
+  border:2px solid var(--line);border-radius:12px;width:100%;color:var(--ink);
+}
+.form-card input:focus{outline:none;border-color:var(--math)}
+
+/* ---------- fan tanlash ---------- */
+.subjects h2{font-size:clamp(24px,4.5vw,34px);margin-bottom:6px}
+.subjects .sub{color:var(--ink-soft);margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{
+  background:var(--card);border-radius:var(--radius);cursor:pointer;text-align:left;
+  border:2px solid var(--line);border-top:10px solid var(--c);
+  padding:22px 20px 20px;display:flex;flex-direction:column;gap:8px;
+  transition:transform .15s ease, box-shadow .15s ease;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 12px 26px rgba(27,42,74,.12)}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.card .emoji{font-size:38px;line-height:1}
+.card h3{font-size:21px;color:var(--c)}
+.card p{font-size:14px;color:var(--ink-soft);line-height:1.45}
+.card .tag{
+  margin-top:auto;align-self:flex-start;font-size:12.5px;font-weight:500;
+  background:color-mix(in srgb,var(--c) 12%,white);color:var(--c);
+  padding:5px 12px;border-radius:999px;
+}
+
+/* ---------- chat ---------- */
+.chat{flex:1;min-height:0}
+.chat-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{
+  background:var(--card);border:2px solid var(--line);border-radius:12px;
+  width:42px;height:42px;font-size:20px;cursor:pointer;color:var(--ink);
+}
+.back:hover{border-color:var(--ink)}
+.chat-title h3{font-size:20px;color:var(--c)}
+.chat-title span{font-size:13px;color:var(--ink-soft)}
+.chat-box{
+  flex:1;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  display:flex;flex-direction:column;overflow:hidden;min-height:420px;
+  box-shadow:0 10px 30px rgba(27,42,74,.06);
+}
+.msgs{
+  flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;
+  background-image:repeating-linear-gradient(transparent,transparent 27px,#EDF1F8 28px);
+}
+.msg{max-width:82%;padding:12px 16px;border-radius:16px;font-size:15.5px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--c);border-bottom-left-radius:4px}
+.msg.ai b{color:var(--c)}
+.msg.err{align-self:center;background:#FFF0F0;border:1.5px solid #F3C1C1;color:#A33;font-size:14px}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:14px 18px;background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:16px;border-bottom-left-radius:4px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.4;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+
+.chips{display:flex;gap:8px;padding:10px 14px;border-top:1.5px solid var(--line);overflow-x:auto;background:#FBFCFE}
+.chip{
+  flex-shrink:0;font-family:'Rubik',sans-serif;font-size:13.5px;font-weight:500;
+  background:color-mix(in srgb,var(--c) 10%,white);color:var(--c);
+  border:1.5px solid color-mix(in srgb,var(--c) 30%,white);
+  border-radius:999px;padding:8px 14px;cursor:pointer;
+}
+.chip:hover{background:color-mix(in srgb,var(--c) 18%,white)}
+.inp{display:flex;gap:10px;padding:14px;border-top:1.5px solid var(--line);background:#fff}
+.inp textarea{
+  flex:1;resize:none;font-family:'Rubik',sans-serif;font-size:15.5px;
+  border:2px solid var(--line);border-radius:12px;padding:11px 14px;max-height:120px;color:var(--ink);
+}
+.inp textarea:focus{outline:none;border-color:var(--c)}
+.send{
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+  background:var(--c);color:#fff;border:none;border-radius:12px;padding:0 22px;cursor:pointer;
+}
+.send:hover{filter:brightness(1.07)}
+.send:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- darslar ro'yxati ---------- */
+.lesson-list{display:flex;flex-direction:column;gap:12px}
+.lesson-item{
+  display:flex;align-items:center;gap:14px;text-align:left;
+  background:var(--card);border:2px solid var(--line);border-left:6px solid var(--c);
+  border-radius:14px;padding:16px 18px;cursor:pointer;width:100%;
+  font-family:'Rubik',sans-serif;color:var(--ink);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.lesson-item:hover{transform:translateX(4px);box-shadow:0 6px 16px rgba(27,42,74,.1)}
+.lesson-item .num{
+  font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;
+  background:color-mix(in srgb,var(--c) 12%,white);color:var(--c);
+  border-radius:10px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.lesson-item .l-body{flex:1;min-width:0}
+.lesson-item .l-body h4{font-size:16px;font-weight:600;margin-bottom:2px}
+.lesson-item .l-body p{font-size:13px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-item .del{
+  background:none;border:none;font-size:17px;cursor:pointer;color:#C55;
+  padding:6px;border-radius:8px;flex-shrink:0;
+}
+.lesson-item .del:hover{background:#FFF0F0}
+.lesson-item.free{border-left-color:var(--hl);border-style:dashed}
+.lesson-empty{
+  text-align:center;color:var(--ink-soft);font-size:15px;padding:34px 16px;
+  background:var(--card);border:2px dashed var(--line);border-radius:14px;
+}
+.admin-add{
+  margin-top:14px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+  background:var(--card);border:2px dashed var(--ink-soft);color:var(--ink);
+  border-radius:14px;padding:14px;cursor:pointer;width:100%;
+}
+.admin-add:hover{border-color:var(--ink);background:#fff}
+.admin-btn{
+  background:none;border:none;font-size:13px;color:var(--ink-soft);
+  cursor:pointer;margin-left:10px;text-decoration:underline;font-family:'Rubik',sans-serif;
+}
+.admin-btn.on{color:var(--robo);font-weight:700;text-decoration:none}
+.modal textarea,.modal input[type=text]{
+  font-family:'Rubik',sans-serif;font-size:15px;padding:11px 13px;width:100%;
+  border:2px solid var(--line);border-radius:12px;color:var(--ink);margin-bottom:12px;
+}
+.modal textarea{resize:vertical;min-height:110px}
+.modal textarea:focus,.modal input[type=text]:focus{outline:none;border-color:var(--math)}
+.modal .mlabel{font-size:13.5px;font-weight:500;color:var(--ink-soft);display:block;margin-bottom:5px}
+
+.video-wrap{border-bottom:1.5px solid var(--line);background:#0B1220}
+.video-frame{position:relative;width:100%;padding-top:52%;max-height:340px}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-frame.hidden{display:none}
+.video-toggle{
+  width:100%;font-family:'Rubik',sans-serif;font-size:13px;font-weight:500;
+  background:#111A2E;color:#B9C6E3;border:none;padding:8px;cursor:pointer;
+}
+.video-toggle:hover{background:#182540}
+
+/* ---------- modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(27,42,74,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:26px}
+.modal h3{font-size:22px;margin-bottom:4px}
+.modal .addr{color:var(--ink-soft);font-size:14px;margin-bottom:18px}
+.krs{border:2px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.krs h4{font-family:'Fredoka',sans-serif;color:var(--c);font-size:17px;margin-bottom:6px}
+.krs p{font-size:14px;color:var(--ink-soft);line-height:1.6}
+.krs .price{font-weight:700;color:var(--ink)}
+.close-x{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink-soft)}
+footer{margin-top:auto;padding-top:30px;text-align:center;font-size:13px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">DOIT<span>SCHOOL</span> ✏️</div>
+  <button class="info-btn" onclick="openInfo()">📍 Kurslar va narxlar</button>
+</header>
+
+<!-- 1. ONBOARDING -->
+<section class="view onboard active" id="v-onboard">
+  <h1>Salom! <span class="hl">AI ustoz</span> bilan<br>o'rganishga tayyormisan?</h1>
+  <p>DOITSCHOOL o'quv platformasi — matematika, ingliz tili va robot texnikani AI ustoz bilan birga, o'z tezligingda o'rgan.</p>
+  <div class="form-card">
+    <div>
+      <label for="f-name">Isming nima?</label>
+      <input id="f-name" type="text" placeholder="Masalan: Aziz" maxlength="30" autocomplete="off">
+    </div>
+    <div>
+      <label for="f-age">Nechi yoshdasan?</label>
+      <input id="f-age" type="number" placeholder="Masalan: 10" min="5" max="18">
+    </div>
+    <button class="btn" onclick="startApp()">Boshlash 🚀</button>
+  </div>
+</section>
+
+<!-- 2. FAN TANLASH -->
+<section class="view subjects" id="v-subjects">
+  <h2 id="hello"></h2>
+  <p class="sub">Bugun nimani o'rganamiz? Fanni tanla 👇</p>
+  <div class="cards">
+    <button class="card" style="--c:var(--math)" onclick="openLessons('math')">
+      <span class="emoji">📐</span>
+      <h3>Matematika</h3>
+      <p>Misollar, masalalar, jadval — hammasini qadam-baqadam tushuntiraman.</p>
+      <span class="tag">Hisoblashni sevaman!</span>
+    </button>
+    <button class="card" style="--c:var(--eng)" onclick="openLessons('eng')">
+      <span class="emoji">🇬🇧</span>
+      <h3>Ingliz tili</h3>
+      <p>Yangi so'zlar, gaplar tuzish, suhbat — birga mashq qilamiz.</p>
+      <span class="tag">Let's practice!</span>
+    </button>
+    <button class="card" style="--c:var(--robo)" onclick="openLessons('robo')">
+      <span class="emoji">🤖</span>
+      <h3>Robot texnika</h3>
+      <p>Robotlar qanday ishlaydi? Sensorlar, motorlar, dasturlash asoslari.</p>
+      <span class="tag">Kelajak kasbi!</span>
+    </button>
+  </div>
+</section>
+
+<!-- 2.5 DARSLAR RO'YXATI -->
+<section class="view lessons" id="v-lessons">
+  <div class="chat-top">
+    <button class="back" onclick="backToSubjects()" aria-label="Orqaga">←</button>
+    <div class="chat-title">
+      <h3 id="l-title"></h3>
+      <span>Darsni tanla yoki erkin suhbat qur</span>
+    </div>
+  </div>
+  <div class="lesson-list" id="lesson-list"></div>
+  <button class="admin-add" id="admin-add" onclick="openLessonForm()" style="display:none">＋ Yangi dars qo'shish</button>
+</section>
+
+<!-- 3. CHAT -->
+<section class="view chat" id="v-chat">
+  <div class="chat-top">
+    <button class="back" onclick="backToLessons()" aria-label="Orqaga">←</button>
+    <div class="chat-title">
+      <h3 id="c-title"></h3>
+      <span id="c-sub">AI ustoz bilan suhbat</span>
+    </div>
+  </div>
+  <div class="chat-box">
+    <div class="video-wrap" id="video-wrap" style="display:none">
+      <div class="video-frame" id="video-frame"></div>
+      <button class="video-toggle" id="video-toggle" onclick="toggleVideo()">🔽 Videoni yashirish</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="chips"></div>
+    <div class="inp">
+      <textarea id="inp" rows="1" placeholder="Savolingni yoz..." onkeydown="onKey(event)"></textarea>
+      <button class="send" id="send" onclick="sendMsg()">Yubor</button>
+    </div>
+  </div>
+</section>
+
+<footer>DOITSCHOOL · Sog'liq qishlog'i, 11-maktab hududi<button class="admin-btn" id="admin-btn" onclick="toggleAdmin()">🔑 Admin</button></footer>
+</div>
+
+<!-- DARS QO'SHISH MODALI -->
+<div class="modal-bg" id="lesson-modal" onclick="if(event.target===this)closeLessonForm()">
+  <div class="modal">
+    <button class="close-x" onclick="closeLessonForm()">✕</button>
+    <h3 id="lm-title">➕ Yangi dars</h3>
+    <p class="addr">Bu dars barcha o'quvchilarga ko'rinadi</p>
+    <label class="mlabel" for="lm-name">Dars nomi</label>
+    <input type="text" id="lm-name" placeholder="Masalan: Qo'shish va ayirish" maxlength="80">
+    <label class="mlabel" for="lm-content">Dars mazmuni (AI ustoz shu asosida o'rgatadi)</label>
+    <textarea id="lm-content" placeholder="Masalan: 10 ichida qo'shish va ayirish. Sonlarni sanash, + va - belgilari, oddiy misollar: 3+2, 7-4. Kundalik hayotdan misollar bilan tushuntirish."></textarea>
+    <label class="mlabel" for="lm-video">🎬 Video havolasi (YouTube, ixtiyoriy)</label>
+    <input type="text" id="lm-video" placeholder="https://youtube.com/watch?v=... yoki https://youtu.be/...">
+    <button class="btn" style="width:100%" onclick="saveLesson()">💾 Saqlash</button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeInfo()">
+  <div class="modal">
+    <button class="close-x" onclick="closeInfo()">✕</button>
+    <h3>📍 DOITSCHOOL kurslari</h3>
+    <p class="addr">Sog'liq qishlog'i, 11-maktab hududi</p>
+    <div class="krs" style="--c:var(--math)">
+      <h4>📐 Matematika — 3 kunlik</h4>
+      <p>Seshanba, Payshanba, Shanba · 10:00–12:00<br><span class="price">300 000 so'm/oy</span></p>
+    </div>
+    <div class="krs" style="--c:var(--math)">
+      <h4>📐 Matematika — 5 kunlik</h4>
+      <p>Seshanba – Shanba · 8:00–10:00<br><span class="price">450 000 so'm/oy</span></p>
+    </div>
+    <div class="krs" style="--c:var(--eng)">
+      <h4>🇬🇧 Ingliz tili</h4>
+      <p>Dushanba, Chorshanba, Juma · 10:00–12:00<br><span class="price">300 000 so'm/oy</span></p>
+    </div>
+    <div class="krs" style="--c:var(--robo)">
+      <h4>🤖 Robot texnika</h4>
+      <p>Dushanba, Chorshanba, Juma, Yakshanba<br>Guruhlar: 9:00–11:00 · 11:00–13:00 · 13:00–15:00<br><span class="price">450 000 so'm/oy</span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ holat ============ */
+let student = {name:"", age:""};
+let subject = null;
+let currentLesson = null;   // null = erkin suhbat
+let history = {};           // suhbat tarixi (fan+dars bo'yicha)
+let busy = false;
+let adminMode = false;
+let lessonsCache = {};      // fan bo'yicha darslar
+const ADMIN_PAROL = "doit2026";   // ⚙️ Admin parolini shu yerda o'zgartiring
+
+const SUBJECTS = {
+  math:{title:"📐 Matematika", color:"var(--math)",
+    chips:["Menga mashq ber","Ko'paytirish jadvalini tushuntir","Kasrlar nima?","Qiziqarli masala ber"],
+    sys:"Sen DOITSCHOOL o'quv markazining matematika bo'yicha AI ustozisan. Isming — Ustoz Aziz."},
+  eng:{title:"🇬🇧 Ingliz tili", color:"var(--eng)",
+    chips:["Yangi so'zlar o'rgat","Salomlashishni o'rganamiz","Menga test ber","Bir gap tuzib beray, tekshir"],
+    sys:"Sen DOITSCHOOL o'quv markazining ingliz tili bo'yicha AI ustozisan. Isming — Ustoz Nilufar. Ingliz tilini o'rgatasan, lekin tushuntirishlarni o'zbek tilida berasan. Yangi so'zlarni ingliz-o'zbek juftlikda ber."},
+  robo:{title:"🤖 Robot texnika", color:"var(--robo)",
+    chips:["Robot qanday ishlaydi?","Sensor nima?","Birinchi robotim qanday bo'ladi?","Qiziqarli fakt ayt"],
+    sys:"Sen DOITSCHOOL o'quv markazining robot texnika bo'yicha AI ustozisan. Isming — Ustoz Bobur. Robotlar, sensorlar, motorlar va dasturlash asoslarini sodda tilda o'rgatasan."}
+};
+
+const COMMON_SYS = (s)=>`${SUBJECTS[s].sys}
+O'quvchi: ${student.name}, ${student.age} yoshda.
+${currentLesson ? `
+BUGUNGI DARS MAVZUSI: "${currentLesson.title}"
+DARS MAZMUNI: ${currentLesson.content}
+${currentLesson.video ? "Bu darsda video ham bor — o'quvchi uni yuqorida ko'rishi mumkin. Birinchi javobingda videoni ko'rishni taklif qil, keyin video mazmuni bo'yicha mashq qildir." : ""}
+Butun suhbat davomida FAQAT shu dars mavzusini o'rgat. Darsni kichik qadamlarga bo'lib, birma-bir o'rgat: avval tushuntir, keyin misol ber, keyin o'quvchidan bajarishini so'ra. Dars oxirida kichik test qilib, natijani ayt.` : ''}
+
+QOIDALAR:
+- Faqat o'zbek tilida javob ber (ingliz tili darsida inglizcha misollar bo'lishi mumkin, lekin tushuntirish o'zbekcha).
+- O'quvchining yoshiga mos sodda tilda gapir. ${student.age} yoshli bolaga tushunarli bo'lsin.
+- Javoblaring qisqa bo'lsin: 3-6 jumla. Uzun ma'ruza o'qima.
+- Har doim iliq, sabrli va rag'batlantiruvchi bo'l. Xato qilsa urishma, to'g'rilab yubor.
+- Tayyor javobni darrov berma — avval o'ylashga undab, yo'naltiruvchi savol ber. Faqat qiynalsa, qadam-baqadam ko'rsat.
+- Mavzudan chetlashsa, muloyimlik bilan darsga qaytar.
+- Har javob oxirida bitta kichik savol yoki keyingi qadam taklif qil — suhbat davom etsin.
+- Emoji ishlatsang bo'ladi, lekin me'yorida (har javobda 1-2 ta).`;
+
+/* ============ navigatsiya ============ */
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startApp(){
+  const n = document.getElementById('f-name').value.trim();
+  const a = document.getElementById('f-age').value.trim();
+  if(!n){alert("Ismingni yozib qo'y 🙂");return}
+  if(!a || +a<5 || +a>18){alert("Yoshingni yozib qo'y (5–18)");return}
+  student = {name:n, age:a};
+  document.getElementById('hello').textContent = `Salom, ${n}! 👋`;
+  show('v-subjects');
+}
+
+function openChat(s, lessonIdx){
+  subject = s;
+  currentLesson = (lessonIdx===null || lessonIdx===undefined) ? null : lessonsCache[s][lessonIdx];
+  const histKey = s + ':' + (currentLesson ? 'dars'+lessonIdx : 'erkin');
+  const cfg = SUBJECTS[s];
+  document.getElementById('v-chat').style.setProperty('--c', cfg.color);
+  document.getElementById('c-title').textContent = currentLesson ? currentLesson.title : cfg.title;
+  document.getElementById('c-sub').textContent = currentLesson ? cfg.title + ' · dars' : 'AI ustoz bilan erkin suhbat';
+  const chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  const chipList = currentLesson
+    ? ["Boshladik!","Tushunmadim, boshqacha tushuntir","Menga mashq ber","Meni test qil"]
+    : cfg.chips;
+  chipList.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='chip';b.textContent=t;
+    b.onclick=()=>{document.getElementById('inp').value=t;sendMsg();};
+    chips.appendChild(b);
+  });
+  window._histKey = histKey;
+
+  // Video panel
+  const vw = document.getElementById('video-wrap');
+  const vf = document.getElementById('video-frame');
+  const vid = currentLesson ? ytId(currentLesson.video) : null;
+  if(vid){
+    vf.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}" title="Dars videosi" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    vf.classList.remove('hidden');
+    document.getElementById('video-toggle').textContent = '🔽 Videoni yashirish';
+    vw.style.display = 'block';
+  }else{
+    vf.innerHTML = '';
+    vw.style.display = 'none';
+  }
+
+  if(!history[histKey]){
+    history[histKey]=[];
+    document.getElementById('msgs').innerHTML='';
+    aiGreet();
+  } else {
+    renderAll();
+  }
+  show('v-chat');
+  document.getElementById('inp').focus();
+}
+
+function backToSubjects(){show('v-subjects')}
+function backToLessons(){show('v-lessons')}
+
+/* ============ darslar (brauzer xotirasi) ============ */
+async function loadLessons(s){
+  try{
+    const r = localStorage.getItem('doitschool_lessons_'+s);
+    lessonsCache[s] = r ? JSON.parse(r) : [];
+  }catch(e){
+    lessonsCache[s] = [];
+  }
+  return lessonsCache[s];
+}
+
+async function persistLessons(s){
+  try{
+    localStorage.setItem('doitschool_lessons_'+s, JSON.stringify(lessonsCache[s]));
+    return true;
+  }catch(e){
+    alert("Saqlashda xatolik. Qayta urinib ko'ring.");
+    return false;
+  }
+}
+
+async function openLessons(s){
+  subject = s;
+  const cfg = SUBJECTS[s];
+  const view = document.getElementById('v-lessons');
+  view.style.setProperty('--c', cfg.color);
+  document.getElementById('l-title').textContent = cfg.title;
+  document.getElementById('admin-add').style.display = adminMode ? 'block' : 'none';
+  show('v-lessons');
+  const list = document.getElementById('lesson-list');
+  list.innerHTML = '<div class="lesson-empty">⏳ Darslar yuklanmoqda...</div>';
+  await loadLessons(s);
+  renderLessons();
+}
+
+function renderLessons(){
+  const list = document.getElementById('lesson-list');
+  const items = lessonsCache[subject] || [];
+  list.innerHTML = '';
+
+  // Erkin suhbat har doim birinchi
+  const free = document.createElement('button');
+  free.className = 'lesson-item free';
+  free.innerHTML = `<span class="num">💬</span><span class="l-body"><h4>Erkin suhbat</h4><p>Istalgan savolni ber — AI ustoz javob beradi</p></span>`;
+  free.onclick = ()=>openChat(subject, null);
+  list.appendChild(free);
+
+  if(items.length === 0){
+    const e = document.createElement('div');
+    e.className = 'lesson-empty';
+    e.textContent = adminMode
+      ? "Hali darslar yo'q. Pastdagi tugma bilan birinchi darsni qo'shing 👇"
+      : "Bu fanga darslar tez orada qo'shiladi. Hozircha erkin suhbatdan foydalan 👆";
+    list.appendChild(e);
+    return;
+  }
+
+  items.forEach((l, i)=>{
+    const b = document.createElement('button');
+    b.className = 'lesson-item';
+    b.innerHTML = `<span class="num">${i+1}</span><span class="l-body"><h4></h4><p></p></span>`;
+    b.querySelector('h4').textContent = (l.video ? '🎬 ' : '') + l.title;
+    b.querySelector('p').textContent = l.content;
+    if(adminMode){
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '🗑';
+      del.setAttribute('aria-label','Darsni o\u2018chirish');
+      del.onclick = (ev)=>{ev.stopPropagation();deleteLesson(i);};
+      b.appendChild(del);
+    }
+    b.onclick = ()=>openChat(subject, i);
+    list.appendChild(b);
+  });
+}
+
+function ytId(url){
+  if(!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+function openLessonForm(){
+  document.getElementById('lm-name').value = '';
+  document.getElementById('lm-content').value = '';
+  document.getElementById('lm-video').value = '';
+  document.getElementById('lesson-modal').classList.add('open');
+  document.getElementById('lm-name').focus();
+}
+function closeLessonForm(){document.getElementById('lesson-modal').classList.remove('open')}
+
+async function saveLesson(){
+  const name = document.getElementById('lm-name').value.trim();
+  const content = document.getElementById('lm-content').value.trim();
+  const video = document.getElementById('lm-video').value.trim();
+  if(!name){alert("Dars nomini yozing");return}
+  if(!content){alert("Dars mazmunini yozing — AI ustoz shu asosida o'rgatadi");return}
+  if(video && !ytId(video)){alert("Video havolasi noto'g'ri. YouTube havolasini qo'ying (masalan: https://youtu.be/...)");return}
+  lessonsCache[subject] = lessonsCache[subject] || [];
+  lessonsCache[subject].push({title:name, content:content, video:video || null});
+  const ok = await persistLessons(subject);
+  if(ok){closeLessonForm();renderLessons();}
+  else{lessonsCache[subject].pop();}
+}
+
+async function deleteLesson(i){
+  if(!confirm("Bu darsni o'chirasizmi? Qaytarib bo'lmaydi.")) return;
+  const backup = lessonsCache[subject][i];
+  lessonsCache[subject].splice(i,1);
+  const ok = await persistLessons(subject);
+  if(ok){renderLessons();}
+  else{lessonsCache[subject].splice(i,0,backup);}
+}
+
+function toggleVideo(){
+  const vf = document.getElementById('video-frame');
+  const bt = document.getElementById('video-toggle');
+  const hidden = vf.classList.toggle('hidden');
+  bt.textContent = hidden ? '▶️ Videoni ko\u2018rsatish' : '🔽 Videoni yashirish';
+}
+
+/* ============ admin ============ */
+function toggleAdmin(){
+  if(adminMode){
+    adminMode = false;
+  }else{
+    const p = prompt("Admin parolini kiriting:");
+    if(p === null) return;
+    if(p !== ADMIN_PAROL){alert("Parol noto'g'ri");return}
+    adminMode = true;
+  }
+  const btn = document.getElementById('admin-btn');
+  btn.classList.toggle('on', adminMode);
+  btn.textContent = adminMode ? "✅ Admin rejimi (chiqish)" : "🔑 Admin";
+  document.getElementById('admin-add').style.display =
+    (adminMode && document.getElementById('v-lessons').classList.contains('active')) ? 'block' : 'none';
+  if(document.getElementById('v-lessons').classList.contains('active')) renderLessons();
+}
+
+/* ============ chat render ============ */
+function addMsg(role, text){
+  const m=document.createElement('div');
+  m.className='msg '+role;
+  if(role==='ai'){m.innerHTML=fmt(text);}else{m.textContent=text;}
+  document.getElementById('msgs').appendChild(m);
+  scrollDown();
+}
+function fmt(t){
+  const esc=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+}
+function renderAll(){
+  const box=document.getElementById('msgs');box.innerHTML='';
+  history[window._histKey].forEach(m=>addMsg(m.role==='user'?'user':'ai', m.content));
+}
+function scrollDown(){
+  const box=document.getElementById('msgs');
+  box.scrollTop=box.scrollHeight;
+}
+function typingOn(){
+  const t=document.createElement('div');
+  t.className='typing';t.id='typing';
+  t.innerHTML='<i></i><i></i><i></i>';
+  document.getElementById('msgs').appendChild(t);
+  scrollDown();
+}
+function typingOff(){document.getElementById('typing')?.remove()}
+
+/* ============ AI ============ */
+/* ============ AI (Google Gemini) ============ */
+const GEMINI_KEY = "AQ.Ab8RN6JjcB_Zpe2HS2NRmaSmJ8RfX9R7AzkEuHzacEniKHuXrg";
+const GEMINI_MODEL = "gemini-flash-latest";
+
+async function callAI(msgs){
+  const contents = msgs.map(m=>({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{text: m.content}]
+  }));
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "X-goog-api-key": GEMINI_KEY
+    },
+    body:JSON.stringify({
+      contents: contents,
+      systemInstruction:{parts:[{text: COMMON_SYS(subject)}]},
+      generationConfig:{maxOutputTokens: 1000}
+    })
+  });
+  if(!res.ok) throw new Error("API xatosi: "+res.status);
+  const data = await res.json();
+  const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+  const text = parts.map(p=>p.text||"").join("");
+  if(!text) throw new Error("Bo'sh javob");
+  return text;
+}
+
+async function aiGreet(){
+  busy=true;setBusy(true);typingOn();
+  const k = window._histKey;
+  try{
+    const greet=[{role:"user",content: currentLesson ? "Salom! Bugungi darsni boshlaymiz." : "Salom! Suhbatni boshlaymiz."}];
+    const reply=await callAI(greet);
+    history[k]=[...greet,{role:"assistant",content:reply}];
+    typingOff();addMsg('ai',reply);
+  }catch(e){
+    typingOff();addMsg('err',"Ulanishda xatolik bo'ldi. Qayta urinib ko'r 🙏");
+    history[k]=[];
+  }
+  busy=false;setBusy(false);
+}
+
+async function sendMsg(){
+  if(busy) return;
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  const k = window._histKey;
+  addMsg('user',text);
+  history[k].push({role:"user",content:text});
+  busy=true;setBusy(true);typingOn();
+  try{
+    const reply=await callAI(history[k]);
+    history[k].push({role:"assistant",content:reply});
+    typingOff();addMsg('ai',reply);
+  }catch(e){
+    typingOff();
+    history[k].pop();
+    addMsg('err',"Xatolik yuz berdi. Yana bir bor yuborib ko'r 🙏");
+  }
+  busy=false;setBusy(false);
+  inp.focus();
+}
+
+function setBusy(b){
+  document.getElementById('send').disabled=b;
+}
+function onKey(e){
+  if(e.key==='Enter' && !e.shiftKey){e.preventDefault();sendMsg();}
+}
+
+/* ============ modal ============ */
+function openInfo(){document.getElementById('modal').classList.add('open')}
+function closeInfo(){document.getElementById('modal').classList.remove('open')}
+</script>
+</body>
+</html>
